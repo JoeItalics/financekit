@@ -33,14 +33,36 @@ application after implementing a durable queue; the example intentionally
 does not provide a queue or store financial records:
 
 ```python
-from myfinancekit import FinanceClient
+from myfinancekit import FinanceClient, WebhookRouter
 from myfinancekit.server import create_webhook_app
-from my_app.queue import enqueue_event  # Your durable, idempotent callback.
+from my_app.queue import queue_sync  # Your durable, idempotent enqueue function.
 
 finance = FinanceClient.from_env()
-verifier = finance.webhook_verifier()
-app = create_webhook_app(verifier, enqueue_event)
+webhooks = WebhookRouter()
+
+@webhooks.on("SYNC_UPDATES_AVAILABLE", webhook_type="TRANSACTIONS")
+def on_transaction_update(event):
+    # Resolve the Item against your own authorized connections inside queue_sync.
+    # Enqueue or raise; do not synchronously fetch the transactions here.
+    queue_sync(event.item_id)
+
+app = create_webhook_app(finance.webhook_verifier(), webhooks)
 ```
+
+`WebhookRouter` needs no extra dependencies. Register one synchronous callback
+per code/type at startup; `webhook_type` is optional. An exact type/code route
+takes precedence over a code-only route, and unregistered event codes are
+intentionally acknowledged without processing. Register additional routes for
+Item errors and other notifications your application needs. Existing direct
+callbacks passed to `create_webhook_app` still work. Outside FastAPI, verify the
+raw request using `finance.webhook_verifier()` before calling `webhooks.dispatch(event)`.
+The router by itself does not authenticate requests.
+
+Verified events expose `webhook_type`, `webhook_code`, `item_id`, and optional
+`user_id`, `initial_update_complete`, `historical_update_complete`, and
+`environment`. Optional fields are `None` when absent. These fields describe
+notification readiness, not transactions themselves; resolve tokens and cursors
+from your own storage. Do not treat provider IDs as authentication or log them.
 
 Expose this ASGI app with e.g. `uvicorn my_app:app --host 127.0.0.1 --port 8000`
 behind a TLS-terminating reverse proxy. Supply a lifecycle hook in your app
@@ -59,6 +81,8 @@ body and timeout limits, keep logs free of personal data, and monitor errors.
 - Only acknowledge after durable enqueue; use an idempotent callback that
   coalesces repeated sync requests by Item. Plaid can retry deliveries, and
   signature freshness alone does not prevent replays.
+- Use the configured environment and your own Item ownership mapping when
+  resolving events; never route a Sandbox event to a Production connection.
 - On a new connection, first call `transactions.sync` once even if there are
   no updates, then listen for `TRANSACTIONS / SYNC_UPDATES_AVAILABLE`.
 - The worker resolves the event's Item ID to the authorized owner's encrypted

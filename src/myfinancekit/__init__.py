@@ -18,6 +18,7 @@ from .models import (
     Transaction,
     WebhookEvent,
 )
+from .webhooks import WebhookRouter
 
 __version__ = "0.1.0"
 __all__ = [
@@ -34,5 +35,6 @@ __all__ = [
     "SyncResult",
     "Transaction",
     "WebhookEvent",
+    "WebhookRouter",
     "WebhookVerificationError",
 ]
