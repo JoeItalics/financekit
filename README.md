@@ -80,6 +80,38 @@ inflows. Pending items may be replaced by posted transactions with new IDs.
 Do not equate every outflow with spending (transfers and credit card payments
 are examples). Transactions Sync returns updates, not a date-filtered report.
 
+## JSON and CSV exports
+
+Export a completed `SyncResult` with no additional dependencies, API calls, or
+automatic file writes:
+
+```python
+json_data = changes.to_json(indent=2)
+csv_data = changes.to_csv()
+spreadsheet_data = changes.to_csv(spreadsheet_safe=True)
+```
+
+The JSON string contains `added`, `modified`, `removed`, `next_cursor`, `pages`,
+and `update_status`. Each transaction has the normalized model fields, with
+decimal amounts encoded as strings for precision, ISO dates, JSON booleans for
+`pending`, and `null` for missing values. `Transaction.to_dict()` provides an
+individual JSON-compatible record.
+
+CSV has one row per change, with an `operation` column (`added`, `modified`, or
+`removed`) followed by transaction fields. Removed rows contain only the
+transaction ID and operation. Missing values become empty cells, pending is
+`true` or `false`, and an empty delta returns only the header. CSV is a table of
+changes, **not** a full statement. Keep `changes.next_cursor` and the Item ID
+separately when importing CSV; commit the cursor only after all changes succeed.
+Use JSON when lossless null/empty distinctions and sync metadata are required.
+
+The default CSV preserves original text for database imports. When opening a
+CSV in a spreadsheet, use `spreadsheet_safe=True` to prefix formula-like text
+with an apostrophe; this intentionally changes affected text cells and is not
+a substitute for safe spreadsheet import settings. All exports contain plaintext
+financial data. The caller is responsible for access control, encryption at
+rest, retention and deletion. Do not log or publicly share exports.
+
 ## Webhook server (optional)
 
 MyFinanceKit is server-agnostic. For applications requiring live notifications,
@@ -125,9 +157,9 @@ your own keys.
 ## Roadmap
 
 1. Plaid client, account and transaction APIs, signed webhook adapter.
-2. Encrypted token storage, per-Item cursors and atomic transaction persistence.
-3. Durable webhooks, scheduled reconciliation and worker service.
-4. REST API, analytics, spreadsheet exports and dashboard.
+2. Dependency-free JSON and CSV exports; developer-owned storage and cursor management.
+3. Webhook integration, scheduling and reconciliation examples.
+4. Analytics and application integration examples.
 5. Mobile client and additional providers.
 
 See [Plaid documentation](https://plaid.com/docs/) and the MIT license.
