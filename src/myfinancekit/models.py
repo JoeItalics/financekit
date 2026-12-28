@@ -137,3 +137,7 @@ class WebhookEvent:
     webhook_type: str
     webhook_code: str
     item_id: str | None
+    user_id: str | None = None
+    initial_update_complete: bool | None = None
+    historical_update_complete: bool | None = None
+    environment: str | None = None
