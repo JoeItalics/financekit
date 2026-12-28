@@ -72,6 +72,7 @@ sync jobs per Item to protect against conflicting cursor updates.
 | `accounts.balances(access_token, fresh=True)` | Explicitly request a live balance (may incur fees) |
 | `transactions.sync(access_token, cursor=...)` | Fetch all pages of the incremental transaction delta |
 | `webhook_verifier()` | Authenticate incoming Plaid webhook notifications |
+| `WebhookRouter.on(webhook_code, webhook_type=...)` | Register a callback for verified notifications |
 
 Returned dataclasses are independent of the Plaid SDK. Amounts use `Decimal`;
 currency is preserved and unknown balances remain `None`. Positive Plaid
