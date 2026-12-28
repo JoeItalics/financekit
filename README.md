@@ -10,11 +10,11 @@ application. No live credentials or financial data belong in this repository.
 ## Install locally
 
 Python 3.12 or later. The distribution and import name are now `myfinancekit` (formerly `financekit`).
-The existing GitHub repository URL is unchanged. This project is not yet published to PyPI.
+This project is not yet published to PyPI.
 
 ```sh
-git clone https://github.com/JoeItalics/financekit.git
-cd financekit
+git clone https://github.com/JoeItalics/myfinancekit.git
+cd myfinancekit
 python -m venv .venv
 # Activate .venv with your operating system's shell.
 python -m pip install -e ".[dev]"
