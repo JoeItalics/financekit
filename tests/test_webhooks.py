@@ -8,9 +8,9 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 
-from financekit import WebhookVerificationError
-from financekit.server import create_webhook_app
-from financekit.webhooks import PlaidWebhookVerifier
+from myfinancekit import WebhookVerificationError
+from myfinancekit.server import create_webhook_app
+from myfinancekit.webhooks import PlaidWebhookVerifier
 
 
 @pytest.fixture

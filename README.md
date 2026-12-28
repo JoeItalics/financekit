@@ -1,4 +1,4 @@
-# FinanceKit
+# MyFinanceKit
 
 A lightweight, extensible Python SDK for financial data aggregation with Plaid.
 Build a finance dashboard, spreadsheet tool, scheduled sync worker or mobile
@@ -9,7 +9,8 @@ application. No live credentials or financial data belong in this repository.
 
 ## Install locally
 
-Python 3.12 or later. This project is not yet published to PyPI.
+Python 3.12 or later. The distribution and import name are now `myfinancekit` (formerly `financekit`).
+The existing GitHub repository URL is unchanged. This project is not yet published to PyPI.
 
 ```sh
 git clone https://github.com/JoeItalics/financekit.git
@@ -35,7 +36,7 @@ if you prefer. Never paste actual secrets into issue reports or public code.
 ## Quick start
 
 ```python
-from financekit import FinanceClient
+from myfinancekit import FinanceClient
 
 with FinanceClient.from_env() as finance:
     # Create a disposable Sandbox Item (synthetic data only).
@@ -81,7 +82,7 @@ are examples). Transactions Sync returns updates, not a date-filtered report.
 
 ## Webhook server (optional)
 
-FinanceKit is server-agnostic. For applications requiring live notifications,
+MyFinanceKit is server-agnostic. For applications requiring live notifications,
 install `".[server]"` and use the optional FastAPI receiver with a durable
 application-specific enqueue callback. See [webhook integration guide](docs/webhooks.md).
 You must call transaction sync once per newly linked Item to activate
@@ -130,4 +131,4 @@ your own keys.
 5. Mobile client and additional providers.
 
 See [Plaid documentation](https://plaid.com/docs/) and the MIT license.
-FinanceKit is independent of Plaid.
+MyFinanceKit is independent of Plaid.

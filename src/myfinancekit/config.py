@@ -12,7 +12,7 @@ class PlaidConfig:
     secret: str = field(repr=False)
     environment: str = "sandbox"
     timeout: float = 30.0
-    client_name: str = "FinanceKit"
+    client_name: str = "MyFinanceKit"
 
     def __post_init__(self) -> None:
         if not self.client_id.strip() or not self.secret.strip():
@@ -30,5 +30,5 @@ class PlaidConfig:
             client_id=os.environ.get("PLAID_CLIENT_ID", ""),
             secret=os.environ.get("PLAID_SECRET", ""),
             environment=os.environ.get("PLAID_ENV", "sandbox").lower(),
-            client_name=os.environ.get("PLAID_CLIENT_NAME", "FinanceKit"),
+            client_name=os.environ.get("PLAID_CLIENT_NAME", "MyFinanceKit"),
         )

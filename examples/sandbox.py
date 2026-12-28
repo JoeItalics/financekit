@@ -1,6 +1,6 @@
 """Run with your own Sandbox keys set in the environment."""
 
-from financekit import FinanceClient
+from myfinancekit import FinanceClient
 
 with FinanceClient.from_env() as finance:
     item = finance.link.sandbox_item()

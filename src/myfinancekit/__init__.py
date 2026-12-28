@@ -1,10 +1,10 @@
-"""FinanceKit: a lightweight SDK for reusable financial integrations."""
+"""MyFinanceKit: a lightweight SDK for reusable financial integrations."""
 
 from .client import FinanceClient
 from .config import PlaidConfig
 from .errors import (
     ConfigurationError,
-    FinanceKitError,
+    MyFinanceKitError,
     ProviderError,
     SyncError,
     WebhookVerificationError,
@@ -26,7 +26,7 @@ __all__ = [
     "ConfigurationError",
     "ConnectedItem",
     "FinanceClient",
-    "FinanceKitError",
+    "MyFinanceKitError",
     "LinkToken",
     "PlaidConfig",
     "ProviderError",
