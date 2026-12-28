@@ -1,6 +1,6 @@
 # Hosting a webhook receiver
 
-Plaid pushes a notification to an HTTPS endpoint; a deployed FinanceKit
+Plaid pushes a notification to an HTTPS endpoint; a deployed MyFinanceKit
 integration does not need to poll the bank continuously. Plaid still refreshes
 transaction data on its own cadence, so this is not a real-time bank feed.
 
@@ -33,8 +33,8 @@ application after implementing a durable queue; the example intentionally
 does not provide a queue or store financial records:
 
 ```python
-from financekit import FinanceClient
-from financekit.server import create_webhook_app
+from myfinancekit import FinanceClient
+from myfinancekit.server import create_webhook_app
 from my_app.queue import enqueue_event  # Your durable, idempotent callback.
 
 finance = FinanceClient.from_env()

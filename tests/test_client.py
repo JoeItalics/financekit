@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from financekit import (
+from myfinancekit import (
     ConfigurationError,
     ConnectedItem,
     FinanceClient,
@@ -12,8 +12,8 @@ from financekit import (
     ProviderError,
     SyncError,
 )
-from financekit.models import SyncPage, Transaction
-from financekit.providers.base import BankingProvider
+from myfinancekit.models import SyncPage, Transaction
+from myfinancekit.providers.base import BankingProvider
 
 
 def transaction(id: str) -> Transaction:

@@ -8,8 +8,8 @@ import plaid
 import pytest
 from plaid.environment import PlaidEnvironment
 
-from financekit import ConfigurationError, FinanceClient, PlaidConfig, ProviderError
-from financekit.providers.plaid import PlaidProvider
+from myfinancekit import ConfigurationError, FinanceClient, PlaidConfig, ProviderError
+from myfinancekit.providers.plaid import PlaidProvider
 
 ACCOUNT = {
     "account_id": "acct-1",

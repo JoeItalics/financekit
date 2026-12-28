@@ -20,9 +20,9 @@ def create_webhook_app(
         from fastapi import FastAPI, HTTPException, Request
         from starlette.concurrency import run_in_threadpool
     except ImportError:
-        raise ConfigurationError("Install financekit[server] to serve webhooks.") from None
+        raise ConfigurationError("Install myfinancekit[server] to serve webhooks.") from None
 
-    app = FastAPI(title="FinanceKit Webhooks", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="MyFinanceKit Webhooks", docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.post("/webhooks/plaid")
     async def receive(request: Request):

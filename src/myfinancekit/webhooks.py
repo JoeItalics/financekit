@@ -23,7 +23,7 @@ class PlaidWebhookVerifier:
         try:
             import jwt
         except ImportError:
-            raise ConfigurationError("Install financekit[webhooks] to verify events.") from None
+            raise ConfigurationError("Install myfinancekit[webhooks] to verify events.") from None
         self._jwt = jwt
         self._fetch_key = fetch_key
         self._keys: OrderedDict[str, tuple[float, dict[str, Any]]] = OrderedDict()

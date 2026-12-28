@@ -1,15 +1,15 @@
 """Public exception types. Raw provider request/response bodies are not displayed."""
 
 
-class FinanceKitError(Exception):
+class MyFinanceKitError(Exception):
     """Base exception for expected SDK failures."""
 
 
-class ConfigurationError(FinanceKitError):
+class ConfigurationError(MyFinanceKitError):
     """Configuration is missing or invalid."""
 
 
-class ProviderError(FinanceKitError):
+class ProviderError(MyFinanceKitError):
     """Provider request failed; safe metadata is available for troubleshooting."""
 
     def __init__(
@@ -25,9 +25,9 @@ class ProviderError(FinanceKitError):
         super().__init__(f"Financial provider request failed ({code}).")
 
 
-class SyncError(FinanceKitError):
+class SyncError(MyFinanceKitError):
     """Synchronization could not complete; preserve the starting cursor."""
 
 
-class WebhookVerificationError(FinanceKitError):
+class WebhookVerificationError(MyFinanceKitError):
     """A webhook could not be authenticated."""
