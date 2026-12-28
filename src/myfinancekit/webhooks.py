@@ -6,6 +6,7 @@ Verification authenticates a notification, not its delivery uniqueness.
 
 import hashlib
 import hmac
+import inspect
 import json
 import re
 import time
@@ -16,6 +17,67 @@ from typing import Any
 
 from .errors import ConfigurationError, WebhookVerificationError
 from .models import WebhookEvent
+
+type WebhookHandler = Callable[[WebhookEvent], None]
+
+
+class WebhookRouter:
+    """Route verified events to synchronous, application-owned callbacks.
+
+    Register handlers at startup. Match a code alone or a specific type and
+    code; an exact type match takes precedence. Unregistered events are ignored.
+    This class does not verify signatures or provide a queue or retry service.
+    """
+
+    def __init__(self) -> None:
+        self._handlers: dict[tuple[str | None, str], WebhookHandler] = {}
+
+    def on(
+        self, webhook_code: str, *, webhook_type: str | None = None
+    ) -> Callable[[WebhookHandler], WebhookHandler]:
+        """Decorate one handler for the given notification code and optional type."""
+        if not isinstance(webhook_code, str) or not webhook_code.strip():
+            raise ValueError("webhook_code must be a non-empty string.")
+        if webhook_type is not None and (
+            not isinstance(webhook_type, str) or not webhook_type.strip()
+        ):
+            raise ValueError("webhook_type must be a non-empty string or None.")
+        key = (webhook_type, webhook_code)
+
+        def register(handler: WebhookHandler) -> WebhookHandler:
+            if not callable(handler) or (
+                inspect.iscoroutinefunction(handler)
+                or inspect.isgeneratorfunction(handler)
+                or inspect.isasyncgenfunction(handler)
+            ):
+                raise TypeError("Webhook handlers must be synchronous callables.")
+            if key in self._handlers:
+                raise ValueError("A handler is already registered for this webhook route.")
+            self._handlers[key] = handler
+            return handler
+
+        return register
+
+    def dispatch(self, event: WebhookEvent) -> None:
+        """Call the matching handler, propagating failures so delivery can be retried."""
+        handler = self._handlers.get((event.webhook_type, event.webhook_code))
+        if handler is None:
+            handler = self._handlers.get((None, event.webhook_code))
+        if handler is not None:
+            result = handler(event)
+            # A callable object or decorator can conceal an async function.
+            # Never acknowledge a callback whose work was not actually executed.
+            if inspect.iscoroutine(result):
+                result.close()
+                raise TypeError("Webhook handlers must not return awaitables.")
+            if (
+                inspect.isawaitable(result)
+                or inspect.isgenerator(result)
+                or inspect.isasyncgen(result)
+            ):
+                raise TypeError("Webhook handlers must finish synchronously.")
+
+    __call__ = dispatch
 
 
 class PlaidWebhookVerifier:
@@ -96,6 +158,19 @@ class PlaidWebhookVerifier:
                 or (item_id is not None and not isinstance(item_id, str))
             ):
                 raise WebhookVerificationError("Invalid webhook event fields.")
-            return WebhookEvent(kind, code, item_id)
+            if kind == "TRANSACTIONS" and code == "SYNC_UPDATES_AVAILABLE" and not item_id:
+                raise WebhookVerificationError("Sync notification is missing an Item ID.")
+            user_id = body.get("user_id")
+            initial = body.get("initial_update_complete")
+            historical = body.get("historical_update_complete")
+            environment = body.get("environment")
+            if (
+                (user_id is not None and not isinstance(user_id, str))
+                or (initial is not None and type(initial) is not bool)
+                or (historical is not None and type(historical) is not bool)
+                or (environment is not None and environment not in ("sandbox", "production"))
+            ):
+                raise WebhookVerificationError("Invalid webhook notification metadata.")
+            return WebhookEvent(kind, code, item_id, user_id, initial, historical, environment)
         except (jwt.PyJWTError, ValueError, TypeError, KeyError):
             raise WebhookVerificationError("Webhook verification failed.") from None
